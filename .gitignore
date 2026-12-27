@@ -1,5 +1,7 @@
-cache
-cache-downloads
-inspector
-api
-source/inspector.html
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.log
+.cache/
+clean_superstore.csv
