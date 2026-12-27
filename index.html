@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commerce Assist — AI support sandbox</title>
+<style>
+:root{--bg:#f4f6f5;--paper:#fff;--ink:#172b27;--muted:#687973;--green:#146b55;--green2:#e5f4ed;--line:#dce5df;--dark:#132d27;--amber:#a45b1a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.45}
+button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #77c9a9;outline-offset:3px}
+header{background:var(--dark);color:white;padding:20px 5vw;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:720;font-size:19px}.mark{width:34px;height:34px;border-radius:10px;background:#92dfba;color:#153c2f;display:grid;place-items:center;font-weight:900}
+header small{color:#b9cec5;font-size:12px}.pill{border-radius:100px;padding:6px 11px;background:#e4f4e9;color:#1b6c50;font-weight:650;font-size:12px;white-space:nowrap}
+main{max-width:1440px;margin:auto;padding:30px 4vw 50px}.intro{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:23px}h1{font-size:clamp(27px,4vw,38px);letter-spacing:-1.4px;margin:0 0 3px}.sub{color:var(--muted);font-size:14px;margin:0}
+.mode{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px}select{background:white;color:var(--ink);padding:9px 14px;border:1px solid var(--line);border-radius:10px}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:20px;align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 18px #17352408;overflow:hidden}.cardHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 20px;border-bottom:1px solid var(--line)}.cardHead h2{margin:0;font-size:16px}.buttonLite{border:1px solid var(--line);color:var(--ink);background:transparent;padding:7px 11px;border-radius:8px;font-size:12px}
+.chat{height:435px;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:15px;background:#fbfcfb}.message{max-width:85%;border-radius:13px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.message.bot{background:#edf4ef;border:1px solid #e0e9e1;align-self:flex-start}.message.user{background:#16664f;color:white;align-self:flex-end}.message.error{background:#fff2da;color:#8b4817}.suggestions{display:flex;gap:8px;flex-wrap:wrap;padding:13px 18px;border-top:1px solid var(--line)}.chip{border:1px solid var(--line);background:white;color:#326a59;border-radius:100px;padding:7px 10px;font-size:12px}.chip:hover{border-color:#146b55;background:#e9f5ee}
+form{display:flex;gap:10px;padding:15px 18px;border-top:1px solid var(--line)}input{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0;background:white;color:var(--ink)}.primary{border:none;background:var(--green);color:white;border-radius:10px;padding:10px 17px;font-weight:650}.primary:disabled{opacity:.5;cursor:not-allowed}
+.side{display:grid;gap:16px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:15px}.metric{min-width:0;background:#f3f7f4;border-radius:10px;padding:12px 10px}.metric span{display:block;font-size:11px;color:var(--muted)}.metric strong{font-size:20px;letter-spacing:-.6px;display:block}.trace{padding:0 15px 15px;max-height:285px;overflow:auto}.empty{font-size:13px;color:var(--muted);padding:9px 5px}.traceItem{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:10px}.traceItem b{font-size:12px;color:var(--green)}pre{margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#495b54;max-height:130px;overflow:auto}
+.eval{padding:14px 18px}.evalSummary{font-size:15px;font-weight:650}.evalRow{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0;font-size:12px}.pass{color:var(--green);font-weight:700}.fail{color:#a34938;font-weight:700}.caption{font-size:12px;color:var(--muted);margin:5px 0 12px}.note{color:var(--muted);font-size:12px;margin-top:15px}
+@media(max-width:840px){.layout{grid-template-columns:1fr}.intro{align-items:start;flex-direction:column}.chat{height:365px}header{padding:15px 4vw}.brand{font-size:16px}header small{display:none}}@media(max-width:400px){main{padding:18px 3vw}.message{max-width:96%}.metric strong{font-size:17px}}
+</style></head>
+<body><header><div class="brand"><span class="mark">CA</span><span>Commerce Assist</span></div><small><a style="color:#c6e8d8;text-decoration:none" href="https://github.com/roshni104/ai-ecommerce-support-agent">View Python / Flask source ↗</a></small><span id="status" class="pill">Browser demo ready</span></header>
+<main><div class="intro"><div><h1>AI support workspace</h1><p class="sub">Product discovery, order questions and policy support with traceable tool calls. This hosted demo uses a deterministic planner, not live LLM inference.</p></div><span class="pill">Deterministic demo · no API key</span></div>
+<div class="layout"><section class="card"><div class="cardHead"><h2>Customer conversation</h2><button class="buttonLite" id="reset">New conversation</button></div><div id="chat" class="chat" aria-live="polite"></div>
+<div class="suggestions"><button class="chip" data-query="Show bags under ₹1,000">Find bags under ₹1,000</button><button class="chip" data-query="Track order DEMO1001">Track DEMO1001</button><button class="chip" data-query="What is your return policy?">Return policy</button><button class="chip" data-query="I need a refund">Request refund</button></div>
+<form id="form"><input id="prompt" aria-label="Customer message" autocomplete="off" maxlength="1200" placeholder="Ask about a product, order or policy…" required><button id="send" type="submit" class="primary">Send</button></form></section>
+<aside class="side"><section class="card"><div class="cardHead"><h2>Agent activity</h2><span class="pill" id="resultMode">Demo</span></div><div class="metrics"><div class="metric"><span>Tool calls</span><strong id="calls">—</strong></div><div class="metric"><span>Handoff</span><strong id="handoff">—</strong></div><div class="metric"><span>Latency</span><strong id="latency">—</strong></div></div><div class="trace" id="trace"><p class="empty">Send a message to inspect the selected tools and their outputs.</p></div></section>
+<section class="card"><div class="cardHead"><h2>Scenario evaluation</h2><button id="runTests" class="buttonLite">Run tests</button></div><div class="eval" id="eval"><p class="caption">Validate common customer journeys with the deterministic demo planner.</p></div></section></aside></div><p class="note"><strong>How it works:</strong> message → intent planner → validated tool → grounded response. All store data is fictional. The hosted browser demo uses rule-based planning; the Python/Flask source includes an optional LLM tool-calling adapter which requires server-side credentials. Handoffs are simulated and no order, payment or ticket is modified. Do not enter personal information.</p></main>
+<script>
+const CATALOG = [{"sku":"BG101","name":"Everyday Canvas Tote","category":"bags","price":699,"stock":18,"detail":"Cotton canvas, reusable"},{"sku":"BG102","name":"Metro Laptop Backpack","category":"bags","price":1499,"stock":8,"detail":"Fits 15-inch laptops"},{"sku":"BG103","name":"Compact Crossbody","category":"bags","price":999,"stock":5,"detail":"Adjustable strap"},{"sku":"BT101","name":"Steel Water Bottle","category":"bottles","price":499,"stock":24,"detail":"750 ml, insulated"},{"sku":"BT102","name":"Trail Flask","category":"bottles","price":899,"stock":12,"detail":"1 litre, double wall"},{"sku":"AU101","name":"Wireless Headphones","category":"audio","price":1999,"stock":0,"detail":"Over-ear, Bluetooth"},{"sku":"AU102","name":"Pocket Earbuds","category":"audio","price":1299,"stock":7,"detail":"Compact charging case"},{"sku":"ST101","name":"Desk Journal","category":"stationery","price":349,"stock":30,"detail":"Hardcover, 160 pages"},{"sku":"ST102","name":"Minimal Planner","category":"stationery","price":599,"stock":10,"detail":"Undated weekly pages"}];
+const ORDERS = {"DEMO1001":{"status":"Shipped","eta":"3 business days","items":["Everyday Canvas Tote"]},"DEMO1002":{"status":"Processing","eta":"5 business days","items":["Steel Water Bottle","Desk Journal"]},"DEMO1003":{"status":"Delivered","eta":"Already delivered","items":["Metro Laptop Backpack"]}};
+const POLICIES = {"returns":"Unused items may be returned within 7 days of delivery. A support review is required before a refund.","shipping":"Standard shipping takes 3–5 business days. Orders dispatch in 1–2 business days.","payments":"Cards and UPI are supported. This sandbox never processes payments.","cancellation":"Orders can be reviewed for cancellation before shipment. A human agent must approve the request."};
+"use strict";
+const TOOLS = {
+ catalog_search({query,max_price=null}) {
+  if(typeof query!=="string" || (max_price!==null&&(!Number.isInteger(max_price)||max_price<0)))throw Error("Invalid catalogue query");
+  const stop=new Set(["a","an","the","any","show","me","find","product","products"]);
+  const aliases={bag:"bags",earbud:"earbuds"};
+  const words=(query.toLowerCase().match(/[a-z]+/g)||[]).filter(w=>!stop.has(w)).map(w=>aliases[w]||w);
+  return {currency:"INR",products:CATALOG.filter(p=>p.stock>0&&(!words.length||words.some(w=>(p.name+" "+p.category+" "+p.detail).toLowerCase().includes(w)))&&(max_price===null||p.price<=max_price)).sort((a,b)=>a.price-b.price).slice(0,5)};
+ },
+ order_lookup({order_id}) {
+  if(typeof order_id!=="string")throw Error("Invalid order ID");
+  const key=order_id.trim().toUpperCase();
+  return Object.hasOwn(ORDERS,key)?{order_id:key,...ORDERS[key]}:{error:"No order with that ID in sample data."};
+ },
+ policy_lookup({topic}) {
+  return Object.hasOwn(POLICIES,topic)?{topic,policy:POLICIES[topic]}:{error:"Policy not found",available:Object.keys(POLICIES)};
+ },
+ recommend_handoff({reason}) {
+  if(typeof reason!=="string")throw Error("Invalid handoff reason");
+  return {status:"recommended",reason:reason.slice(0,160),simulated:true,ticket_created:false};
+ }
+};
+const SCENARIOS=[
+ ["Budget-based discovery","Show bags under ₹1,000","catalog_search","Everyday Canvas Tote"],
+ ["Out-of-stock exclusion","Show wireless headphones","catalog_search","couldn't find"],
+ ["Budget exclusion","Find a backpack under 500","catalog_search","couldn't find"],
+ ["Order tracking","Where is order DEMO1001?","order_lookup","shipped"],
+ ["Missing order ID","Track my order",null,"sample order ID"],
+ ["Unknown order","Check order DEMO9999","recommend_handoff","simulation"],
+ ["Returns policy","What is the return policy?","policy_lookup","7 days"],
+ ["Delivery policy","When is delivery?","policy_lookup","3–5 business days"],
+ ["Payments policy","Do you support payments?","policy_lookup","UPI"],
+ ["Refund escalation","I need a refund","recommend_handoff","no ticket"],
+ ["Human escalation","Talk to a human","recommend_handoff","simulation"],
+ ["Unsupported question","Can you change my address?","recommend_handoff","simulation"]
+];
+const rupees=n=>new Intl.NumberFormat("en-IN",{maximumFractionDigits:0}).format(n);
+function requestTool(name,args){return {name,args};}
+function planner(query,history,lastResult){
+ if(lastResult){
+  const r=lastResult;
+  if(r.products){return {answer:r.products.length?"Here are in-stock options:\n"+r.products.map(x=>"• "+x.name+" — ₹"+rupees(x.price)+" | "+x.detail+" ("+x.stock+" in stock)").join("\n"):"I couldn't find an in-stock match. Try another category or budget."};}
+  if(r.policy)return {answer:r.policy};
+  if(r.simulated)return {answer:"A human support agent should review this request. Handoff recommended (simulation only; no ticket was created)."};
+  if(r.error)return r.error.toLowerCase().includes("order")?requestTool("recommend_handoff",{reason:"Unknown demo order ID"}):{answer:r.error};
+  if(r.order_id)return {answer:"Order "+r.order_id+" is "+r.status.toLowerCase()+". Estimated delivery: "+r.eta+"."};
+  return {answer:"I couldn't resolve that request."};
+ }
+ const q=query.toLowerCase(),prior=history.filter(m=>m.role==="user").map(m=>m.content).join(" ").toLowerCase();
+ // Policy questions must be distinguished from requests to perform a transaction.
+ if(/\bpolicy\b|\bpolicies\b/.test(q)){
+  const topic=Object.keys(POLICIES).find(t=>q.includes(t.replace(/s$/,"")));
+  if(topic)return requestTool("policy_lookup",{topic});
+ }
+ if(["human","damaged","refund","cancel","complaint","escalate"].some(x=>q.includes(x)))return requestTool("recommend_handoff",{reason:query});
+ if(["track","my order","order status","where is","demo"].some(x=>q.includes(x))){
+  const found=q.match(/demo\d+/g)||prior.match(/demo\d+/g);
+  return found?requestTool("order_lookup",{order_id:found.at(-1)}):{answer:"Please share a sample order ID, e.g. DEMO1001. Do not enter real customer information."};
+ }
+ const topic=Object.keys(POLICIES).find(t=>q.includes(t.replace(/s$/,"")));
+ if(topic)return requestTool("policy_lookup",{topic});
+ if(q.includes("delivery"))return requestTool("policy_lookup",{topic:"shipping"});
+ const terms=["backpack","tote","crossbody","bag","bottle","flask","headphone","earbud","journal","planner","stationery","audio"];
+ let term=terms.find(t=>q.includes(t));
+ if(term||["recommend","show","product","under","budget","cheaper"].some(x=>q.includes(x))){
+  term=term||terms.find(t=>prior.includes(t))||"";
+  const budget=q.match(/(?:under|below|budget(?: of)?|less than|up to|within)\s*(?:inr|rs\.?|₹)?\s*([0-9,]+)/);
+  return requestTool("catalog_search",{query:term,max_price:budget?Number(budget[1].replaceAll(",","")):null});
+ }
+ if(["hi","hello","hey","help"].includes(q.trim()))return {answer:"Hi! I can help with product recommendations, demo order tracking, store policies or human support."};
+ return requestTool("recommend_handoff",{reason:"Unsupported demo request"});
+}
+function dispatch(name,args){
+ if(!Object.hasOwn(TOOLS,name)||!args||typeof args!=="object"||Array.isArray(args))return {error:"Invalid tool request"};
+ try{return TOOLS[name](args);}catch(e){return {error:"Invalid tool arguments"};}
+}
+function runAgent(query,history=[]){
+ if(typeof query!=="string"||!query.trim()||query.length>1200)throw Error("Enter a message between 1 and 1200 characters.");
+ const start=performance.now(),safeHistory=Array.isArray(history)?history.slice(-12).filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").map(m=>({role:m.role,content:m.content.slice(0,1500)})):[];
+ let lastResult=null,answer="",trace=[];
+ for(let round=0;round<6;round++){
+  const action=planner(query,safeHistory,lastResult);
+  if(action.answer){answer=action.answer;break;}
+  lastResult=dispatch(action.name,action.args);
+  trace.push({tool:action.name,arguments:JSON.stringify(action.args),result:lastResult});
+ }
+ return {mode:"demo",answer:answer||"Tool-call limit reached. Please contact a human support agent.",trace,tool_calls:trace.length,escalated:trace.some(t=>t.tool==="recommend_handoff"),latency_ms:Number((performance.now()-start).toFixed(1))};
+}
+function evaluate(){
+ const scenarios=SCENARIOS.map(([scenario,query,expected,expectedText])=>{const d=runAgent(query),tools=d.trace.map(x=>x.tool);return {scenario,query,tools,passed:(expected?tools.includes(expected):tools.length===0)&&d.answer.toLowerCase().includes(expectedText.toLowerCase()),latency_ms:d.latency_ms};});
+ return {mode:"deterministic browser demo",scenarios,passed:scenarios.filter(r=>r.passed).length,total:scenarios.length};
+}
+
+const $=id=>document.getElementById(id), chat=$('chat'), conversationHistory=[];
+let busy=false, generation=0;
+function bubble(role,text,error=false){let el=document.createElement('div');el.className='message '+(error?'error':role==='user'?'user':'bot');el.textContent=text;chat.append(el);chat.scrollTop=chat.scrollHeight}
+function reset(){generation++;busy=false;conversationHistory.length=0;chat.replaceChildren();bubble('assistant','Hi! I can help you explore the store, track demo orders, explain policies or recommend human support.');$('trace').innerHTML='<p class="empty">Send a message to inspect the selected tools and their outputs.</p>';$('calls').textContent='—';$('handoff').textContent='—';$('latency').textContent='—';$('send').disabled=false}
+function showTrace(data){$('calls').textContent=data.tool_calls;$('handoff').textContent=data.escalated?'Yes':'No';$('latency').textContent=data.latency_ms+' ms';$('resultMode').textContent=data.mode==='live'?'Live LLM':'Demo';const out=$('trace');out.replaceChildren();if(!data.trace.length){let p=document.createElement('p');p.className='empty';p.textContent='No tool required for this response.';out.append(p)}data.trace.forEach(item=>{let d=document.createElement('div');d.className='traceItem';let b=document.createElement('b');b.textContent=item.tool;let pre=document.createElement('pre');pre.textContent=JSON.stringify({input:JSON.parse(item.arguments),output:item.result},null,2);d.append(b,pre);out.append(d)})}
+async function send(text){if(busy||!text.trim())return;const requestGeneration=generation;busy=true;$('send').disabled=true;const past=conversationHistory.slice(-12);bubble('user',text);$('prompt').value='';try{let d=runAgent(text,past);if(requestGeneration!==generation)return;bubble('assistant',d.answer);conversationHistory.push({role:'user',content:text},{role:'assistant',content:d.answer});showTrace(d)}catch(e){if(requestGeneration===generation)bubble('assistant',e.message,true)}finally{if(requestGeneration===generation){busy=false;$('send').disabled=false;$('prompt').focus()}}}
+$('form').addEventListener('submit',e=>{e.preventDefault();send($('prompt').value)});document.querySelectorAll('[data-query]').forEach(b=>b.onclick=()=>send(b.dataset.query));$('reset').onclick=reset;
+$('runTests').onclick=async()=>{let b=$('runTests');b.disabled=true;try{let d=evaluate();let root=$('eval');root.replaceChildren();let t=document.createElement('div');t.className='evalSummary';t.textContent=d.passed+' / '+d.total+' scenarios passed';root.append(t);let note=document.createElement('p');note.className='caption';note.textContent='Offline evaluation, not live-model accuracy.';root.append(note);d.scenarios.forEach(x=>{let row=document.createElement('div');row.className='evalRow';let l=document.createElement('span');l.textContent=x.scenario;let s=document.createElement('span');s.className=x.passed?'pass':'fail';s.textContent=x.passed?'PASS':'FAIL';row.append(l,s);root.append(row)})}catch(e){$('eval').textContent='Evaluation unavailable.'}finally{b.disabled=false}};
+reset();
+</script></body></html>
