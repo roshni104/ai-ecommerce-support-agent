@@ -2,6 +2,12 @@
 
 A product-oriented prototype for routine e-commerce support: product discovery, order status, policy lookup, and human escalation. It demonstrates an LLM tool-calling loop with a working, transparent offline demo. All inventory, orders, and policies are fictional.
 
+## Live demo
+
+[Open Commerce Assist on GitHub Pages](https://roshni104.github.io/ai-ecommerce-support-agent/).
+
+The hosted browser edition (`index.html`) works without Python, installation, or API credentials. It uses deterministic tool calls and fictional data, not live LLM inference. Try product discovery, DEMO1001 order tracking, policy lookup, simulated escalation, and the 12 scenario evaluation. Download the HTML file to open it offline.
+
 ## Run locally
 
 ```bash
@@ -11,7 +17,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:8051. The offline mode is available immediately, with no API account required.
+Keep the terminal running, then open http://127.0.0.1:8051 (local only). The offline mode is available immediately, with no API account required.
 
 Optional live mode: configure `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment using a model that supports Chat Completions function calling, then restart the app. Never commit API keys. Live calls may incur costs.
 
